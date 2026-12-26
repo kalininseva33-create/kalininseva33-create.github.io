@@ -242,6 +242,20 @@ input,select{display:block;width:100%;min-width:0;margin:6px 0;padding:12px;font
 </style>
 </head>
 <body>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115846999', 'ym');
+
+    ym(115846999, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115846999" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
 <main>
 <h1>ОРБИТА<span class="tag"><span>игровой клуб на двоих</span><span>11 столов</span></span></h1>
 <p id="msg" class="msg" role="status"></p>
@@ -336,11 +350,11 @@ input,select{display:block;width:100%;min-width:0;margin:6px 0;padding:12px;font
 <div id="invite" hidden><p id="itxt"></p><div class="row"><button id="iYes">Играть</button><button id="iNo" class="alt">Нет</button></div></div>
 <dialog id="acc"><h2 id="atitle">Аккаунт</h2>
 <div id="auth">
-  <input id="aNick" maxlength="16" placeholder="Ник (латиницей)" autocapitalize="none" autocomplete="username">
-  <input id="aPass" type="password" maxlength="64" placeholder="Пароль, от 6 знаков" autocomplete="current-password">
+  <input class="ym-disable-keys" id="aNick" maxlength="16" placeholder="Ник (латиницей)" autocapitalize="none" autocomplete="username">
+  <input class="ym-disable-keys" id="aPass" type="password" maxlength="64" placeholder="Пароль, от 6 знаков" autocomplete="current-password">
   <div id="regMore">
-    <input id="aName" maxlength="24" placeholder="Имя в игре (можно не настоящее)">
-    <input id="aYear" inputmode="numeric" maxlength="4" placeholder="Год рождения (не обязательно)">
+    <input class="ym-disable-keys" id="aName" maxlength="24" placeholder="Имя в игре (можно не настоящее)">
+    <input class="ym-disable-keys" id="aYear" inputmode="numeric" maxlength="4" placeholder="Год рождения (не обязательно)">
     <p class="hint">Год рождения никому не показывается. Всё можно удалить в аккаунте.</p>
   </div>
   <button id="aGo">Зарегистрироваться</button>
@@ -349,7 +363,7 @@ input,select{display:block;width:100%;min-width:0;margin:6px 0;padding:12px;font
 <div id="fr" hidden>
   <p class="hint">Игра для приглашения:</p><select id="fGame"></select>
   <div id="flist"></div>
-  <div class="row"><input id="fNick" maxlength="17" placeholder="Ник друга" autocapitalize="none"><button id="fAdd">Добавить</button></div>
+  <div class="row"><input class="ym-disable-keys" id="fNick" maxlength="17" placeholder="Ник друга" autocapitalize="none"><button id="fAdd">Добавить</button></div>
   <button id="aOut" class="link">Выйти</button> <button id="aDel" class="link">Удалить аккаунт</button>
 </div>
 <p id="amsg" role="status"></p><button id="aClose" class="alt">Закрыть</button></dialog>
