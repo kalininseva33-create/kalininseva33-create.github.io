@@ -239,6 +239,11 @@ input,select{display:block;width:100%;min-width:0;margin:6px 0;padding:12px;font
 #invite{position:fixed;left:10px;right:10px;bottom:10px;z-index:50;padding:12px;background:var(--card);border:3px solid #bd2a17;box-shadow:5px 5px 0 #000}#invite p{margin:0 0 6px;font-weight:700}
 .friend{display:flex;gap:6px;align-items:center;border-bottom:2px solid var(--ln);padding:6px 0;text-align:left}.friend span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}.friend small{display:block;font-weight:400;color:var(--mu)}
 .friend button{width:auto;margin:0;padding:8px 10px;font-size:13px}
+#react{display:flex;gap:6px;justify-content:center;margin:10px 0}#react[hidden]{display:none}
+#react button{flex:1;margin:0;padding:8px 0;font-size:24px}
+.bubble{position:fixed;left:50%;bottom:28%;z-index:60;pointer-events:none;font-size:64px;transform:translateX(-50%);animation:bubble 1.6s ease-out forwards;white-space:nowrap}
+.bubble.mine{font-size:36px;bottom:18%;opacity:.7}
+@keyframes bubble{0%{margin-bottom:-30px;opacity:0}15%{opacity:1}75%{opacity:1}100%{margin-bottom:120px;opacity:0}}
 </style>
 </head>
 <body>
@@ -278,14 +283,14 @@ input,select{display:block;width:100%;min-width:0;margin:6px 0;padding:12px;font
     <button id="bAcc">Войти или зарегистрироваться</button>
     <div class="row"><input id="rcode" maxlength="5" placeholder="КОД ДРУГА" autocomplete="off" autocapitalize="characters"><button id="bRoom" class="alt">Войти в игру</button></div>
   </div>
-  <div id="foot"><button id="bLvl" class="alt"></button><button id="bSnd" class="alt"></button><button id="bJoin" class="alt">Войти по коду друга</button><button id="bHow" class="alt">Как играть</button><button id="bStat" class="alt"></button><button id="bShare" class="alt">📤 Поделиться игрой</button><button id="bDon" class="alt">💛 Помочь разработчику</button></div>
+  <div id="foot"><button id="bBoss" hidden>👑 Панель создателя</button><button id="bLvl" class="alt"></button><button id="bSnd" class="alt"></button><button id="bJoin" class="alt">Войти по коду друга</button><button id="bHow" class="alt">Как играть</button><button id="bStat" class="alt"></button><button id="bShare" class="alt">📤 Поделиться игрой</button><button id="bDon" class="alt">💛 Помочь разработчику</button></div>
 </section>
 
 <section id="room" hidden>
   <p id="rtitle" class="st"></p>
   <p id="rbig"></p>
   <p id="rhint" class="hint"></p>
-  <button id="rShare" class="alt">Отправить код другу</button>
+  <button id="rShare" class="alt">Отправить ссылку другу</button>
 </section>
 
 <section id="host" hidden>
@@ -338,6 +343,7 @@ input,select{display:block;width:100%;min-width:0;margin:6px 0;padding:12px;font
     <p>Связь с другом потеряна, партия сохранена. Обменяйтесь кодами ещё раз, и игра продолжится с того же места.</p>
     <div class="row"><button id="xHost">Создать код</button><button id="xJoin" class="alt">Вставить код</button></div>
   </div>
+  <div id="react" hidden></div>
   <button id="undo" class="alt" hidden>↶ Отменить ход</button>
   <div id="ask" class="card" hidden><p>Нравится игра? Её можно поддержать любой суммой. Это добровольно.</p><div class="row"><button id="askYes">💛 Поддержать</button><button id="askNo" class="alt">Не сейчас</button></div></div>
   <button id="again" hidden>Ещё раз</button>
@@ -367,6 +373,14 @@ input,select{display:block;width:100%;min-width:0;margin:6px 0;padding:12px;font
   <button id="aOut" class="link">Выйти</button> <button id="aDel" class="link">Удалить аккаунт</button>
 </div>
 <p id="amsg" role="status"></p><button id="aClose" class="alt">Закрыть</button></dialog>
+<dialog id="boss"><h2>Панель создателя</h2>
+<p>Вы вошли как создатель.</p>
+<p><a href="https://metrika.yandex.ru/dashboard?id=115846999" target="_blank" rel="noopener">📊 Сводка посещений</a></p>
+<p><a href="https://metrika.yandex.ru/stat/sources?id=115846999" target="_blank" rel="noopener">Откуда приходят люди</a></p>
+<p><a href="https://metrika.yandex.ru/stat/visor?id=115846999" target="_blank" rel="noopener">Записи визитов (Вебвизор)</a></p>
+<p><a href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio</a></p>
+<p class="hint">Цифры открываются под вашим аккаунтом Яндекса.</p>
+<button id="bossOut" class="alt">Выйти из аккаунта</button><button id="bossClose">Закрыть</button></dialog>
 <dialog id="don"><h2>Помочь разработчику</h2>
 <p>Добровольно: на игру и заряды это не влияет.</p>
 <div class="sums"></div>
@@ -1137,8 +1151,21 @@ function onmsg(e){
     else{gid=m.gid;slot=m.slot==="O"?"O":"X";S=m.S;openGame();}
     save();tx({t:"s",S});
   }else if(m.t==="s"&&S)merge(m.S);
+  else if(m.t==="r"&&REACT[m.i])bubble(m.i);
 }
 
+/* реакции в игре по сети */
+const REACT=["😂","😡","🤡","😱","👏"];
+let lastReact=0;
+function bubble(i,mine){
+  const b=document.createElement("div");b.className="bubble"+(mine?" mine":"");b.textContent=REACT[i];
+  document.body.append(b);setTimeout(()=>b.remove(),1700);
+}
+REACT.forEach((e,i)=>{
+  const b=document.createElement("button");b.className="alt";b.textContent=e;b.setAttribute("aria-label","Реакция "+e);
+  b.onclick=()=>{if(!live||Date.now()-lastReact<1200)return;lastReact=Date.now();tx({t:"r",i});bubble(i,true);};
+  $("#react").append(b);
+});
 let fxSeen="",AC=null;
 function sound(type){
   if(muted)return;
@@ -1253,7 +1280,7 @@ function openGame(){
   prevB=[];
   sel=null;pick=-1;hist=[];gameNo++;
   const G=GAMES[S.g],bd=$("#board");
-  show("game");$("#rec").hidden=true;
+  show("game");$("#rec").hidden=true;$("#react").hidden=mode!=="net";
   $("#spininfo").hidden=!G.spin;
   $("#rps").hidden=!G.rps;$("#circuit").hidden=!G.roulette;bd.hidden=!!G.rps||!!G.roulette;
   $("#xb").hidden=!(G.big||G.auc);
@@ -1369,6 +1396,7 @@ $("#askYes").onclick=()=>{$("#ask").hidden=true;$("#don").showModal();};
 $("#askNo").onclick=()=>{$("#ask").hidden=true;};
 /* аккаунты, друзья и короткие коды */
 const API="https://orbita-api.kalininseva33.workers.dev";
+const CREATOR="orbitaboss";
 let me=null,reg=true,roomRun=0,invite=null,skipped="";
 try{me=JSON.parse(localStorage.getItem("igry-me"));}catch(e){}
 const keepMe=()=>{try{me?localStorage.setItem("igry-me",JSON.stringify(me)):localStorage.removeItem("igry-me");}catch(e){}};
@@ -1384,6 +1412,7 @@ async function api(path,body){
 const amsg=t=>{$("#amsg").textContent=t||"";};
 const GNAMES=["roulette","big","auc","spin","vanish","mine","mod","ttt","c4","go","rps"];
 function paintAcc(){
+  $("#bBoss").hidden=!(me&&String(me.nick).toLowerCase()===CREATOR);
   $("#bAcc").textContent=me?"Друзья: @"+me.nick:"Войти или зарегистрироваться";
   $("#auth").hidden=!!me;$("#fr").hidden=!me;
   $("#atitle").textContent=me?"Друзья":reg?"Регистрация":"Вход";
@@ -1452,8 +1481,10 @@ async function roomJoin(code){
   }catch(e){say(e.message,true);}
 }
 function shareCode(){
-  const t="Го в «Орбиту»! Код игры: "+$("#rbig").textContent+" "+(location.protocol.startsWith("http")?location.href.split("?")[0]:"");
-  (navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t).then(()=>say("Скопировано."))).catch(()=>{});
+  const code=$("#rbig").textContent;
+  const url=location.protocol.startsWith("http")?location.href.split(/[?#]/)[0]+"?g="+code:"";
+  const t="Сыграем в «Орбиту»? "+(url?"Жми на ссылку: "+url:"Код игры: "+code);
+  (navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t).then(()=>say("Ссылка скопирована."))).catch(()=>{});
 }
 /* «создать игру» и «с другом» теперь дают короткий код */
 document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>roomHost(b.dataset.host));
@@ -1478,6 +1509,9 @@ $("#aGo").onclick=async()=>{
 $("#fAdd").onclick=async()=>{try{const r=await api("/friend/add",{nick:$("#fNick").value});$("#fNick").value="";amsg(r.friends?"Теперь вы друзья!":"Заявка отправлена.");await poll();}catch(e){amsg(e.message);}};
 $("#aOut").onclick=()=>{me=null;keepMe();$("#invite").hidden=true;amsg("");paintAcc();};
 $("#aDel").onclick=async()=>{if(!confirm("Удалить аккаунт и друзей навсегда?"))return;try{await api("/delete",{});me=null;keepMe();paintAcc();amsg("Аккаунт удалён.");}catch(e){amsg(e.message);}};
+$("#bBoss").onclick=()=>$("#boss").showModal();
+$("#bossClose").onclick=()=>$("#boss").close();
+$("#bossOut").onclick=()=>{$("#boss").close();$("#aOut").click();};
 paintAcc();poll().catch(()=>{});
 const ICONS={"🪆":'<path d="M3 3h18v18H3ZM8 8h8v8H8ZM11 11h2v2h-2Z"/>',"💰":'<circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/>',"⚡": "<path d=\"M13 2 5 14h6l-1 8 9-13h-6Z\" fill=\"currentColor\" stroke=\"none\"/>", "♥": "<path d=\"M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 11.5 19 15 12 20Z\" fill=\"currentColor\" stroke=\"none\"/>", "❤": "<path d=\"M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 11.5 19 15 12 20Z\" fill=\"currentColor\" stroke=\"none\"/>", "♡": "<path d=\"M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 11.5 19 15 12 20Z\" />", "💛": "<path d=\"M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 11.5 19 15 12 20Z\" fill=\"#f2b705\" stroke=\"#f2b705\"/>", "🎉": "<path d=\"M4 20 9 8l7 7ZM14 6l1-3M17 9l4-2M18 14h3\" />", "🏆": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4 3.500 4.500M17 6h3c0 3-1 4-3.500 4.500M12 14v4M8 20h8\" />", "🎲": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"7\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.3\" cy=\"9.5\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.3\" cy=\"14.5\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"17\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.7\" cy=\"14.5\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.7\" cy=\"9.5\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/>", "👥": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M3 20c0-7 12-7 12 0M16 14c4 0 5 3 5 6\" />", "✊": "<path d=\"M6 10l4-4 7 1 3 5-3 7H9l-4-4ZM10 6v5M14 7v5\" />", "✌": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M8.500 8 20 18M8.500 16 20 6\" />", "✋": "<path d=\"M6 3h9l4 4v14H6ZM15 3v4h4M9 11h7M9 15h7\" />", "⏩": "<path d=\"M4 6l7 6-7 6ZM13 6l7 6-7 6Z\" fill=\"currentColor\" stroke=\"none\"/>", "🧽": "<path d=\"M4 15 13 5l7 6-8 9H8ZM9 10l7 6M12 20h9\" />", "➕": "<path d=\"M4 4h16v16H4ZM12 8v8M8 12h8\" />", "▦": "<path d=\"M4 4h16v16H4ZM4 10h16M4 16h16M10 4v16\" />", "🛡": "<path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6ZM9 12l2 2 4-4\" />", "🔁": "<path d=\"M5 9a7 7 0 0 1 13-1M18 3v5h-5M19 15a7 7 0 0 1-13 1M6 21v-5h5\" />", "🪞": "<ellipse cx=\"12\" cy=\"10\" rx=\"7\" ry=\"8\"/><path d=\"M12 18v4M8 22h8M9 8l4-3\" />", "🩸": "<path d=\"M12 3s7 8 7 12a7 7 0 0 1-14 0c0-4 7-12 7-12Z\" fill=\"currentColor\" stroke=\"none\"/>", "✉": "<path d=\"M3 6h18v12H3ZM3 7l9 7 9-7\" />", "🪐": "<circle cx=\"12\" cy=\"12\" r=\"6\"/><ellipse cx=\"12\" cy=\"12\" rx=\"11\" ry=\"3.5\" transform=\"rotate(-20 12 12)\"/>", "💥": "<path d=\"M12 2l2 6 6-3-3 6 6 2-6 2 2 6-6-4-4 5v-6l-6 1 4-5-5-4 7 1Z\" />", "📤": "<path d=\"M12 15V3M7 8l5-5 5 5M4 13v8h16v-8\" />", "🤖": "<path d=\"M5 8h14v11H5ZM12 8V4M2 12v4M22 12v4M9 16h6\" /><circle cx=\"9\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/>", "👁": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z\" /><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "🃏": "<path d=\"M6 3h12v18H6ZM12 8l3 4-3 4-3-4Z\" />", "🌀": "<path d=\"M12 12a2 2 0 1 1 2 2 4 4 0 1 1-4-5 6 6 0 1 1-3 10A9 9 0 0 1 12 3\" />", "🧲": "<path d=\"M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3ZM5 7h4M15 7h4\" />", "🕷": "<circle cx=\"12\" cy=\"13\" r=\"4\"/><circle cx=\"12\" cy=\"7\" r=\"2\"/><path d=\"M8 11 3 8M8 13H2M8 15l-4 5M16 11l5-3M16 13h6M16 15l4 5\" />", "😈": "<circle cx=\"12\" cy=\"14\" r=\"7\"/><path d=\"M7 9 5 3l5 4M17 9l2-6-5 4M9 17q3 2 6 0M8 12l3 1M16 12l-3 1\" />", "🗜": "<path d=\"M7 3l8 12M17 3 9 15\" /><circle cx=\"7\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"18\" r=\"3\"/>", "💉": "<path d=\"M4 20l4-4M7 13l4 4 9-9-4-4ZM14 2l8 8M10 12l2 2\" />", "🌫": "<path d=\"M3 7q4-3 9 0t9 0M3 12q4-3 9 0t9 0M3 17q4-3 9 0t9 0\" />", "🔴": "<path d=\"M15 3a9 9 0 1 0 6 14A8 8 0 0 1 15 3Z\" fill=\"#e0313f\" stroke=\"#e0313f\"/>", "🎁": "<path d=\"M4 10h16v11H4ZM3 7h18v3H3ZM12 7v14M12 7C5 7 7 0 12 7c5-7 7 0 0 0\" />", "🔇": "<path d=\"M3 9h4l5-5v16l-5-5H3ZM16 9l6 6M22 9l-6 6\" />", "🔊": "<path d=\"M3 9h4l5-5v16l-5-5H3ZM16 9q3 3 0 6M18 6q6 6 0 12\" />", "🥇": "<path d=\"M8 3l4 6 4-6\" /><circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"M11 13h1.500v5\" />", "🏅": "<path d=\"M8 3l4 6 4-6\" /><circle cx=\"12\" cy=\"15\" r=\"6\"/><circle cx=\"12\" cy=\"15\" r=\"2.5\" fill=\"currentColor\" stroke=\"none\"/>", "🔥": "<path d=\"M12 22c-5 0-7-4-6-8 1-3 3-3 3-7 3 1 5 4 4 7 2 0 3-2 3-3 3 4 3 11-4 11Z\" />", "🧠": "<path d=\"M12 3l8 6-3 11H7L4 9ZM12 3v17M4 9l8 5 8-5\" />", "🎮": "<path d=\"M6 8h12l4 9-3 2-4-4H9l-4 4-3-2ZM8 10v4M6 12h4\" /><circle cx=\"16\" cy=\"11\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/>", "🔒": "<path d=\"M5 11h14v10H5ZM8 11V8a4 4 0 0 1 8 0v3\" /><circle cx=\"12\" cy=\"16\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/>", "👻": "<path d=\"M5 21V10a7 7 0 0 1 14 0v11l-3-2-2 2-2-2-2 2-2-2Z\" /><circle cx=\"9.5\" cy=\"10\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.5\" cy=\"10\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/>", "💣": "<circle cx=\"10\" cy=\"14\" r=\"7\"/><path d=\"M15 9l3-3q1-3 4-2\" />", "✖": "<path d=\"M5 5l14 14M19 5 5 19\" stroke-width=\"3.500\"/>", "⭕": "<circle cx=\"12\" cy=\"12\" r=\"8\" stroke-width=\"3.5\"/>", "🟡": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#f2b705\" stroke=\"#c98f00\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\" stroke=\"#c98f00\"/>"};
 const ICRE=new RegExp("("+Object.keys(ICONS).join("|")+")\uFE0F?","u");
@@ -1497,6 +1531,10 @@ function skinText(root){
 skinText(document.body);
 new MutationObserver(all=>{for(const m of all){if(m.type==="characterData")skinText(m.target);else m.addedNodes.forEach(n=>{if(n.isConnected)skinText(n);});}}).observe(document.body,{subtree:true,childList:true,characterData:true});
 menu();
+/* вход по ссылке-приглашению ?g=КОД */
+{const q=new URLSearchParams(location.search),g=q.get("g");
+  if(g){q.delete("g");const rest=q.toString();history.replaceState(null,"",location.pathname+(rest?"?"+rest:"")+location.hash);
+    if(window.RTCPeerConnection)roomJoin(g);}}
 addEventListener("error",e=>say("Ошибка: "+(e.message||"неизвестная"),true));
 addEventListener("unhandledrejection",e=>say("Ошибка: "+err(e.reason),true));
 </script>
